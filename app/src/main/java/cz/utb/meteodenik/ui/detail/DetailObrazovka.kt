@@ -1,3 +1,4 @@
+
 package cz.utb.meteodenik.ui.detail
 
 import android.content.Intent
@@ -31,29 +32,33 @@ fun DetailObrazovka(
     viewModel: DetailViewModel = viewModel()
 ) {
     val context = LocalContext.current
-
     val stav by viewModel.uiState.collectAsStateWithLifecycle()
+
+    val mesto = stav.mesto
+    val teplota = mesto?.teplotaC
+
+    val sdilenyText = when {
+        mesto == null -> ""
+
+        teplota != null -> stringResource(
+            R.string.sdileny_text,
+            mesto.nazev,
+            teplota
+        )
+
+        else -> stringResource(
+            R.string.sdileny_text_bez_teploty,
+            mesto.nazev
+        )
+    }
+
+    val titulekSdileni = stringResource(R.string.sdilet_zaznam)
 
     DetailObsah(
         stav = stav,
         onZpet = onZpet,
 
-        onSdilet = { mesto ->
-
-            val teplota = mesto.teplotaC
-
-            val sdilenyText = if (teplota != null) {
-                context.getString(
-                    R.string.sdileny_text,
-                    mesto.nazev,
-                    teplota
-                )
-            } else {
-                context.getString(
-                    R.string.sdileny_text_bez_teploty,
-                    mesto.nazev
-                )
-            }
+        onSdilet = {
 
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
@@ -66,7 +71,7 @@ fun DetailObrazovka(
 
             val chooser = Intent.createChooser(
                 intent,
-                context.getString(R.string.sdilet_zaznam)
+                titulekSdileni
             )
 
             context.startActivity(chooser)
@@ -78,7 +83,7 @@ fun DetailObrazovka(
 private fun DetailObsah(
     stav: DetailUiState,
     onZpet: () -> Unit,
-    onSdilet: (Mesto) -> Unit,
+    onSdilet: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -114,7 +119,7 @@ private fun DetailObsah(
                         Text(
                             text = if (teplota != null) {
                                 stringResource(
-                                    R.string.mesto_teplota,
+                                    R.string.teplota_format,
                                     teplota
                                 )
                             } else {
@@ -128,7 +133,7 @@ private fun DetailObsah(
                 }
 
                 Button(
-                    onClick = { onSdilet(mesto) },
+                    onClick = onSdilet,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(

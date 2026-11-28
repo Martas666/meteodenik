@@ -64,6 +64,10 @@
         <item quantity="other">%1$d měst</item>
     </plurals>
 
+    <!-- Lekce 08 – navigace -->
+    <string name="detail_zpet">Zpět</string>
+    <string name="detail_mesto_nenalezeno">Město nebylo nalezeno.</string>s
+
 
 
 

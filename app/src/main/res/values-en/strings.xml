@@ -70,6 +70,10 @@
         <item quantity="other">%1$d cities</item>
     </plurals>
 
+    <!-- Lesson 08 – navigation -->
+    <string name="detail_zpet">Back</string>
+    <string name="detail_mesto_nenalezeno">City not found.</string>
+
 
 
 </resources>

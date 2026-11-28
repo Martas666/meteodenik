@@ -3,13 +3,11 @@ package cz.utb.meteodenik.ui.mesta
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import cz.utb.meteodenik.data.MestaZdroj
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 private const val KLIC_VYBRANE_MESTO = "vybraneMestoId"
 
@@ -17,38 +15,24 @@ class MestaViewModel(
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    private val vybraneMestoId: StateFlow<Int?> =
-        savedStateHandle.getStateFlow<Int?>(
-            KLIC_VYBRANE_MESTO,
-            null
+    private val _uiState = MutableStateFlow(
+        MestaUiState(
+            mesta = MestaZdroj.mesta.value,
+            vybraneMestoId = savedStateHandle.get<Int>(
+                KLIC_VYBRANE_MESTO
+            )
         )
-
-    private val jeDuplikat = MutableStateFlow(false)
+    )
 
     val uiState: StateFlow<MestaUiState> =
-        combine(
-            MestaZdroj.mesta,
-            vybraneMestoId,
-            jeDuplikat
-        ) { seznam, vybraneId, duplikat ->
-
-            MestaUiState(
-                mesta = seznam,
-                vybraneMestoId = vybraneId,
-                jeDuplikat = duplikat
-            )
-
-        }.stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = MestaUiState(
-                mesta = MestaZdroj.mesta.value,
-                vybraneMestoId = vybraneMestoId.value
-            )
-        )
+        _uiState.asStateFlow()
 
     fun vyberMesto(id: Int) {
         savedStateHandle[KLIC_VYBRANE_MESTO] = id
+
+        _uiState.update { stav ->
+            stav.copy(vybraneMestoId = id)
+        }
     }
 
     fun pridejMesto(nazev: String): Boolean {
@@ -67,13 +51,22 @@ class MestaViewModel(
         }
 
         if (existuje) {
-            jeDuplikat.value = true
+
+            _uiState.update { stav ->
+                stav.copy(jeDuplikat = true)
+            }
+
             return false
         }
 
         MestaZdroj.pridej(upravenyNazev)
 
-        jeDuplikat.value = false
+        _uiState.update { stav ->
+            stav.copy(
+                mesta = MestaZdroj.mesta.value,
+                jeDuplikat = false
+            )
+        }
 
         return true
     }
@@ -82,19 +75,32 @@ class MestaViewModel(
 
         MestaZdroj.smaz(id)
 
-        if (vybraneMestoId.value == id) {
-            savedStateHandle[KLIC_VYBRANE_MESTO] = null
-        }
+        val vybraneId =
+            if (_uiState.value.vybraneMestoId == id) {
+                null
+            } else {
+                _uiState.value.vybraneMestoId
+            }
 
-        jeDuplikat.value = false
+        savedStateHandle[KLIC_VYBRANE_MESTO] = vybraneId
+
+        _uiState.update { stav ->
+            stav.copy(
+                mesta = MestaZdroj.mesta.value,
+                vybraneMestoId = vybraneId,
+                jeDuplikat = false
+            )
+        }
     }
 
     fun zrusChybuDuplikatu() {
-        jeDuplikat.value = false
+        _uiState.update { stav ->
+            stav.copy(jeDuplikat = false)
+        }
     }
 
     override fun onCleared() {
         super.onCleared()
-        Log.d("Stav", "MestaViewModel onCleared")
+        Log.d("Stav", "onCleared")
     }
 }

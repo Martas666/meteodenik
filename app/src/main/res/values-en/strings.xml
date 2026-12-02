@@ -85,6 +85,24 @@
 
     <string name="akce_zkusit_znovu">Try again</string>
     <string name="akce_obnovit">Refresh</string>
+    <!-- Exercise 11.1 – weather conditions -->
+    <string name="pocasi_jasno">Clear sky</string>
+    <string name="pocasi_polojasno">Partly cloudy</string>
+    <string name="pocasi_zatazeno">Overcast</string>
+    <string name="pocasi_mlha">Fog</string>
+    <string name="pocasi_mrholeni">Drizzle</string>
+    <string name="pocasi_dest">Rain</string>
+    <string name="pocasi_snezeni">Snow</string>
+    <string name="pocasi_prehanky">Showers</string>
+    <string name="pocasi_bourka">Thunderstorm</string>
+    <string name="pocasi_neznamy">Unknown weather condition</string>
+
+    <!-- Weather detail -->
+    <string name="pocasi_vlhkost">Humidity: %1$d %%</string>
+    <string name="pocasi_vitr">Wind speed: %1$.1f km/h</string>
+    <string name="pocasi_cas">Measurement time: %1$s</string>
+    <string name="pocasi_teplota_stav">%1$s · %2$s</string>
+
 
 
 

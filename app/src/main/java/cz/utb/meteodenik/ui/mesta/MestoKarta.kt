@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import cz.utb.meteodenik.R
+import cz.utb.meteodenik.ui.textProUzivatele
 
 @Composable
 fun MestoKarta(
@@ -35,8 +36,7 @@ fun MestoKarta(
 
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement =
-                Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
 
             Text(
@@ -44,18 +44,34 @@ fun MestoKarta(
                 style = MaterialTheme.typography.titleMedium
             )
 
+            val pocasi = radek.pocasi
+
+            val popis = if (pocasi != null) {
+
+                val teplota = stringResource(
+                    R.string.teplota_format,
+                    pocasi.teplotaC
+                )
+
+                val stavPocasi = stringResource(
+                    pocasi.stav.textProUzivatele()
+                )
+
+                stringResource(
+                    R.string.pocasi_teplota_stav,
+                    teplota,
+                    stavPocasi
+                )
+
+            } else {
+
+                stringResource(R.string.teplota_chybi)
+            }
+
             Text(
-                text = radek.pocasi?.let {
-                    stringResource(
-                        R.string.teplota_format,
-                        it.teplotaC
-                    )
-                } ?: stringResource(
-                    R.string.teplota_chybi
-                ),
+                text = popis,
                 style = MaterialTheme.typography.bodyMedium,
-                color =
-                    MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

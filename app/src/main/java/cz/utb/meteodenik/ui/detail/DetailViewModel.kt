@@ -2,16 +2,26 @@ package cz.utb.meteodenik.ui.detail
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import cz.utb.meteodenik.data.DuvodSelhani
 import cz.utb.meteodenik.data.MestaZdroj
+import cz.utb.meteodenik.data.Repozitare
+import cz.utb.meteodenik.data.VysledekSite
+import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.model.Mesto
 import cz.utb.meteodenik.navigace.Detail
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 data class DetailUiState(
-    val mesto: Mesto? = null
+    val mesto: Mesto? = null,
+    val pocasi: MeteoZaznam? = null,
+    val nacitaSe: Boolean = false,
+    val chyba: DuvodSelhani? = null
 )
 
 class DetailViewModel(
@@ -21,18 +31,62 @@ class DetailViewModel(
     private val argumenty: Detail =
         savedStateHandle.toRoute<Detail>()
 
+    private val mesto =
+        MestaZdroj.podleId(argumenty.mestoId)
+
     private val _uiState = MutableStateFlow(
-        DetailUiState()
+        DetailUiState(
+            mesto = mesto,
+            nacitaSe = mesto != null
+        )
     )
 
     val uiState: StateFlow<DetailUiState> =
         _uiState.asStateFlow()
 
     init {
-        _uiState.value = DetailUiState(
-            mesto = MestaZdroj.podleId(
-                argumenty.mestoId
-            )
-        )
+        if (mesto != null) {
+            nactiPocasi(mesto)
+        }
+    }
+
+    private fun nactiPocasi(mesto: Mesto) {
+
+        viewModelScope.launch {
+
+            try {
+
+                when (
+                    val vysledek =
+                        Repozitare.meteo.aktualniPocasi(mesto)
+                ) {
+
+                    is VysledekSite.Uspech -> {
+
+                        _uiState.update { stav ->
+                            stav.copy(
+                                pocasi = vysledek.data,
+                                chyba = null
+                            )
+                        }
+                    }
+
+                    is VysledekSite.Selhani -> {
+
+                        _uiState.update { stav ->
+                            stav.copy(
+                                chyba = vysledek.duvod
+                            )
+                        }
+                    }
+                }
+
+            } finally {
+
+                _uiState.update { stav ->
+                    stav.copy(nacitaSe = false)
+                }
+            }
+        }
     }
 }

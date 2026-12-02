@@ -1,23 +1,32 @@
 package cz.utb.meteodenik.ui.mesta
 
-import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import cz.utb.meteodenik.data.DuvodSelhani
 import cz.utb.meteodenik.data.MestaZdroj
+import cz.utb.meteodenik.data.MeteoRepository
+import cz.utb.meteodenik.data.Repozitare
+import cz.utb.meteodenik.data.VysledekSite
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-private const val KLIC_VYBRANE_MESTO = "vybraneMestoId"
+private const val KLIC_VYBRANE_MESTO =
+    "vybraneMestoId"
 
 class MestaViewModel(
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
+    private val repository: MeteoRepository =
+        Repozitare.meteo
+
     private val _uiState = MutableStateFlow(
         MestaUiState(
-            mesta = MestaZdroj.mesta.value,
+            mesta = vychoziMesta(),
             vybraneMestoId = savedStateHandle.get<Int>(
                 KLIC_VYBRANE_MESTO
             )
@@ -27,80 +36,78 @@ class MestaViewModel(
     val uiState: StateFlow<MestaUiState> =
         _uiState.asStateFlow()
 
+    init {
+        obnov()
+    }
+
+    private fun vychoziMesta(): List<MestoSPocasim> =
+        MestaZdroj.mesta.value.map { mesto ->
+            MestoSPocasim(mesto)
+        }
+
     fun vyberMesto(id: Int) {
+
         savedStateHandle[KLIC_VYBRANE_MESTO] = id
 
-        _uiState.update { stav ->
-            stav.copy(vybraneMestoId = id)
+        _uiState.update {
+            it.copy(vybraneMestoId = id)
         }
     }
 
-    fun pridejMesto(nazev: String): Boolean {
+    fun obnov(vynutit: Boolean = false) {
 
-        val upravenyNazev = nazev.trim()
+        viewModelScope.launch {
 
-        if (upravenyNazev.isEmpty()) {
-            return false
-        }
-
-        val existuje = MestaZdroj.mesta.value.any { mesto ->
-            mesto.nazev.trim().equals(
-                upravenyNazev,
-                ignoreCase = true
-            )
-        }
-
-        if (existuje) {
-
-            _uiState.update { stav ->
-                stav.copy(jeDuplikat = true)
+            _uiState.update {
+                it.copy(
+                    nacitaSe = true,
+                    chyba = null
+                )
             }
 
-            return false
-        }
+            try {
+                var prvniChyba: DuvodSelhani? = null
 
-        MestaZdroj.pridej(upravenyNazev)
+                val doplnena = _uiState.value.mesta.map { radek ->
 
-        _uiState.update { stav ->
-            stav.copy(
-                mesta = MestaZdroj.mesta.value,
-                jeDuplikat = false
-            )
-        }
+                    when (
+                        val vysledek =
+                            repository.aktualniPocasi(
+                                radek.mesto,
+                                vynutit
+                            )
+                    ) {
 
-        return true
-    }
+                        is VysledekSite.Uspech -> {
+                            radek.copy(
+                                pocasi = vysledek.data
+                            )
+                        }
 
-    fun smazMesto(id: Int) {
+                        is VysledekSite.Selhani -> {
 
-        MestaZdroj.smaz(id)
+                            if (prvniChyba == null) {
+                                prvniChyba = vysledek.duvod
+                            }
 
-        val vybraneId =
-            if (_uiState.value.vybraneMestoId == id) {
-                null
-            } else {
-                _uiState.value.vybraneMestoId
+                            radek
+                        }
+                    }
+                }
+
+                _uiState.update {
+                    it.copy(
+                        mesta = doplnena,
+                        chyba = prvniChyba
+                    )
+                }
+
+            } finally {
+
+                _uiState.update {
+                    it.copy(nacitaSe = false)
+                }
             }
-
-        savedStateHandle[KLIC_VYBRANE_MESTO] = vybraneId
-
-        _uiState.update { stav ->
-            stav.copy(
-                mesta = MestaZdroj.mesta.value,
-                vybraneMestoId = vybraneId,
-                jeDuplikat = false
-            )
         }
-    }
-
-    fun zrusChybuDuplikatu() {
-        _uiState.update { stav ->
-            stav.copy(jeDuplikat = false)
-        }
-    }
-
-    override fun onCleared() {
-        super.onCleared()
-        Log.d("Stav", "onCleared")
     }
 }

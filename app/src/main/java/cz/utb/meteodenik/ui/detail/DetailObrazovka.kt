@@ -1,4 +1,3 @@
-
 package cz.utb.meteodenik.ui.detail
 
 import android.content.Intent
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -31,28 +29,26 @@ fun DetailObrazovka(
     onZpet: () -> Unit,
     viewModel: DetailViewModel = viewModel()
 ) {
+
     val context = LocalContext.current
-    val stav by viewModel.uiState.collectAsStateWithLifecycle()
+
+    val stav by viewModel.uiState
+        .collectAsStateWithLifecycle()
 
     val mesto = stav.mesto
-    val teplota = mesto?.teplotaC
 
-    val sdilenyText = when {
-        mesto == null -> ""
-
-        teplota != null -> stringResource(
-            R.string.sdileny_text,
-            mesto.nazev,
-            teplota
-        )
-
-        else -> stringResource(
+    // Dočasně sdílíme záznam bez teploty.
+    val sdilenyText = if (mesto != null) {
+        stringResource(
             R.string.sdileny_text_bez_teploty,
             mesto.nazev
         )
+    } else {
+        ""
     }
 
-    val titulekSdileni = stringResource(R.string.sdilet_zaznam)
+    val titulekSdileni =
+        stringResource(R.string.sdilet_zaznam)
 
     DetailObsah(
         stav = stav,
@@ -60,7 +56,10 @@ fun DetailObrazovka(
 
         onSdilet = {
 
-            val intent = Intent(Intent.ACTION_SEND).apply {
+            val intent = Intent(
+                Intent.ACTION_SEND
+            ).apply {
+
                 type = "text/plain"
 
                 putExtra(
@@ -86,6 +85,7 @@ private fun DetailObsah(
     onSdilet: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+
     Scaffold(
         modifier = modifier.fillMaxSize()
     ) { innerPadding ->
@@ -95,7 +95,8 @@ private fun DetailObsah(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement =
+                Arrangement.spacedBy(16.dp)
         ) {
 
             val mesto = stav.mesto
@@ -104,40 +105,18 @@ private fun DetailObsah(
 
                 Text(
                     text = mesto.nazev,
-                    style = MaterialTheme.typography.headlineMedium
+                    style =
+                        MaterialTheme.typography.headlineMedium
                 )
-
-                Card(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp)
-                    ) {
-
-                        val teplota = mesto.teplotaC
-
-                        Text(
-                            text = if (teplota != null) {
-                                stringResource(
-                                    R.string.teplota_format,
-                                    teplota
-                                )
-                            } else {
-                                stringResource(
-                                    R.string.mesto_teplota_neznama
-                                )
-                            },
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                    }
-                }
 
                 Button(
                     onClick = onSdilet,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = stringResource(R.string.sdilet_zaznam)
+                        stringResource(
+                            R.string.sdilet_zaznam
+                        )
                     )
                 }
 
@@ -147,7 +126,8 @@ private fun DetailObsah(
                     text = stringResource(
                         R.string.detail_mesto_nenalezeno
                     ),
-                    style = MaterialTheme.typography.bodyLarge
+                    style =
+                        MaterialTheme.typography.bodyLarge
                 )
             }
 
@@ -156,7 +136,7 @@ private fun DetailObsah(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = stringResource(R.string.detail_zpet)
+                    stringResource(R.string.detail_zpet)
                 )
             }
         }
@@ -174,10 +154,17 @@ private fun DetailObsah(
 )
 @Composable
 private fun DetailPreview() {
+
     MeteoDenikTheme {
+
         DetailObsah(
             stav = DetailUiState(
-                mesto = Mesto(2, "Brno", 23.1)
+                mesto = Mesto(
+                    id = 2,
+                    nazev = "Brno",
+                    sirka = 49.1951,
+                    delka = 16.6068
+                )
             ),
             onZpet = {},
             onSdilet = {}
@@ -191,7 +178,9 @@ private fun DetailPreview() {
 )
 @Composable
 private fun DetailNenalezenoPreview() {
+
     MeteoDenikTheme {
+
         DetailObsah(
             stav = DetailUiState(),
             onZpet = {},

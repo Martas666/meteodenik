@@ -15,14 +15,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.utb.meteodenik.R
+import cz.utb.meteodenik.data.nastaveni.JednotkaTeploty
 
 @Composable
 fun SeznamMestObrazovka(
     onMestoKliknuto: (Int) -> Unit,
-    viewModel: MestaViewModel = viewModel()
+    viewModel: MestaViewModel = hiltViewModel()
 ) {
 
     val stav by viewModel.uiState
@@ -51,9 +52,26 @@ fun SeznamMestObrazovka(
                     text = stringResource(
                         R.string.mesta_titulek
                     ),
-                    style =
-                        MaterialTheme.typography.headlineSmall
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.weight(1f)
                 )
+
+                TextButton(
+                    onClick = viewModel::prepniJednotku
+                ) {
+
+                    val symbol =
+                        if (
+                            stav.jednotka ==
+                            JednotkaTeploty.CELSIUS
+                        ) {
+                            "°C"
+                        } else {
+                            "°F"
+                        }
+
+                    Text(text = symbol)
+                }
 
                 TextButton(
                     onClick = {
@@ -69,15 +87,10 @@ fun SeznamMestObrazovka(
 
             SeznamMestObsah(
                 stav = stav,
-
                 onZkusitZnovu = {
                     viewModel.obnov(vynutit = true)
                 },
-
-                onMestoKliknuto = { id ->
-                    viewModel.vyberMesto(id)
-                    onMestoKliknuto(id)
-                }
+                onMestoKliknuto = onMestoKliknuto
             )
         }
     }

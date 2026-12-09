@@ -1,86 +1,108 @@
 package cz.utb.meteodenik.data
 
+import cz.utb.meteodenik.data.local.MestoDao
+import cz.utb.meteodenik.data.local.MestoEntity
+import cz.utb.meteodenik.data.local.ZaznamEntity
+import cz.utb.meteodenik.data.local.doDomeny
 import cz.utb.meteodenik.data.remote.GeoApi
 import cz.utb.meteodenik.data.remote.MeteoApi
-import cz.utb.meteodenik.data.remote.Sit
 import cz.utb.meteodenik.data.remote.toDomain
-import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.model.Mesto
+import cz.utb.meteodenik.model.MestoSPocasim
 import cz.utb.meteodenik.model.NalezeneMesto
-import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class MeteoRepositoryImpl(
-    private val meteoApi: MeteoApi = Sit.meteoApi,
-    private val geoApi: GeoApi = Sit.geoApi
+@Singleton
+class MeteoRepositoryImpl @Inject constructor(
+    private val dao: MestoDao,
+    private val meteoApi: MeteoApi,
+    private val geoApi: GeoApi
 ) : MeteoRepository {
 
-    private data class ZaznamVCache(
-        val zaznam: MeteoZaznam,
-        val stazenoV: Long
-    )
-
-    private val cache =
-        ConcurrentHashMap<Int, ZaznamVCache>()
-
-    override suspend fun aktualniPocasi(
-        mesto: Mesto,
-        vynutitObnovu: Boolean
-    ): VysledekSite<MeteoZaznam> {
-
-        val ulozene = cache[mesto.id]
-
-        val jeSvezi = ulozene != null &&
-                System.currentTimeMillis() -
-                ulozene.stazenoV < PLATNOST_CACHE_MS
-
-        if (!vynutitObnovu &&
-            ulozene != null &&
-            jeSvezi
-        ) {
-            return VysledekSite.Uspech(
-                ulozene.zaznam
-            )
+    override fun sledujMesta(): Flow<List<MestoSPocasim>> =
+        dao.sledujMestaSMerenimi().map { radky ->
+            radky.map { it.doDomeny() }
         }
 
-        val vysledek = bezpecneVolani {
+    override suspend fun obnovPocasi(
+        vynutit: Boolean
+    ): DuvodSelhani? {
 
-            meteoApi.aktualniPocasi(
+        val mesta = dao.nactiMesta()
+
+        var prvniChyba: DuvodSelhani? = null
+
+        for (mesto in mesta) {
+
+            val vysledek = bezpecneVolani {
+                meteoApi.aktualniPocasi(
+                    sirka = mesto.sirka,
+                    delka = mesto.delka
+                ).toDomain()
+            }
+
+            when (vysledek) {
+
+                is VysledekSite.Uspech -> {
+
+                    val z = vysledek.data
+
+                    dao.ulozZaznam(
+                        ZaznamEntity(
+                            mestoId = mesto.id,
+                            zmerenoV = z.cas,
+                            teplotaC = z.teplotaC,
+                            vlhkostProcent = z.vlhkostProcent,
+                            rychlostVetruKmH = z.rychlostVetruKmH,
+                            kodStavu = z.stav.name
+                        )
+                    )
+                }
+
+                is VysledekSite.Selhani -> {
+                    if (prvniChyba == null) {
+                        prvniChyba = vysledek.duvod
+                    }
+                }
+            }
+        }
+
+        return prvniChyba
+    }
+
+    override suspend fun pridejMesto(
+        nalezene: NalezeneMesto
+    ) {
+        dao.vlozMesto(
+            MestoEntity(
+                nazev = nalezene.nazev,
+                sirka = nalezene.sirka,
+                delka = nalezene.delka
+            )
+        )
+    }
+
+    override suspend fun smazMesto(mesto: Mesto) =
+        dao.smazMesto(
+            MestoEntity(
+                id = mesto.id,
+                nazev = mesto.nazev,
                 sirka = mesto.sirka,
                 delka = mesto.delka
-            ).toDomain()
-        }
-
-        if (vysledek is VysledekSite.Uspech) {
-            cache[mesto.id] = ZaznamVCache(
-                zaznam = vysledek.data,
-                stazenoV = System.currentTimeMillis()
             )
-        }
-
-        return vysledek
-    }
+        )
 
     override suspend fun najdiMesta(
         dotaz: String
     ): VysledekSite<List<NalezeneMesto>> =
         bezpecneVolani {
-
             geoApi.najdiMesta(
                 nazev = dotaz
             ).results.map {
                 it.toDomain()
             }
         }
-
-    private companion object {
-        const val PLATNOST_CACHE_MS =
-            10 * 60 * 1000L
-    }
-}
-
-object Repozitare {
-
-    val meteo: MeteoRepository by lazy {
-        MeteoRepositoryImpl()
-    }
 }

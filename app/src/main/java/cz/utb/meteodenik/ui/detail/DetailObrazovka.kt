@@ -12,7 +12,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -24,13 +23,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.utb.meteodenik.R
 import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.model.Mesto
 import cz.utb.meteodenik.model.StavPocasi
-import cz.utb.meteodenik.ui.mesta.textProUzivatele
 import cz.utb.meteodenik.ui.textProUzivatele
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 import java.time.LocalDateTime
@@ -40,7 +38,7 @@ import java.time.format.FormatStyle
 @Composable
 fun DetailObrazovka(
     onZpet: () -> Unit,
-    viewModel: DetailViewModel = viewModel()
+    viewModel: DetailViewModel = hiltViewModel()
 ) {
 
     val context = LocalContext.current
@@ -51,8 +49,6 @@ fun DetailObrazovka(
     val mesto = stav.mesto
     val pocasi = stav.pocasi
 
-    // Texty získáváme při kompozici,
-    // aby reagovaly na změnu jazyka aplikace.
     val sdilenyText = when {
 
         mesto == null -> ""
@@ -75,7 +71,6 @@ fun DetailObrazovka(
     DetailObsah(
         stav = stav,
         onZpet = onZpet,
-
         onSdilet = {
 
             val intent = Intent(
@@ -130,38 +125,19 @@ private fun DetailObsah(
                     style = MaterialTheme.typography.headlineMedium
                 )
 
-                if (stav.nacitaSe) {
-
-                    LinearProgressIndicator(
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-
                 val pocasi = stav.pocasi
 
                 if (pocasi != null) {
 
                     PocasiKarta(pocasi = pocasi)
 
-                } else if (!stav.nacitaSe) {
+                } else {
 
                     Text(
                         text = stringResource(
                             R.string.mesto_teplota_neznama
                         ),
                         style = MaterialTheme.typography.bodyLarge
-                    )
-                }
-
-                val chyba = stav.chyba
-
-                if (chyba != null) {
-
-                    Text(
-                        text = stringResource(
-                            chyba.textProUzivatele()
-                        ),
-                        color = MaterialTheme.colorScheme.error
                     )
                 }
 
@@ -220,7 +196,6 @@ private fun PocasiKarta(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
 
-            // Teplota
             Text(
                 text = stringResource(
                     R.string.teplota_format,
@@ -229,7 +204,6 @@ private fun PocasiKarta(
                 style = MaterialTheme.typography.headlineLarge
             )
 
-            // Textový popis počasí
             Text(
                 text = stringResource(
                     pocasi.stav.textProUzivatele()
@@ -240,7 +214,6 @@ private fun PocasiKarta(
 
             HorizontalDivider()
 
-            // Relativní vlhkost
             Text(
                 text = stringResource(
                     R.string.pocasi_vlhkost,
@@ -249,7 +222,6 @@ private fun PocasiKarta(
                 style = MaterialTheme.typography.bodyLarge
             )
 
-            // Rychlost větru
             Text(
                 text = stringResource(
                     R.string.pocasi_vitr,
@@ -258,7 +230,6 @@ private fun PocasiKarta(
                 style = MaterialTheme.typography.bodyLarge
             )
 
-            // Čas měření
             Text(
                 text = stringResource(
                     R.string.pocasi_cas,

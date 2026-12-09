@@ -64,9 +64,7 @@ fun SeznamMestObsah(
                     enabled = !stav.nacitaSe
                 ) {
                     Text(
-                        stringResource(
-                            R.string.akce_zkusit_znovu
-                        )
+                        stringResource(R.string.akce_zkusit_znovu)
                     )
                 }
             }
@@ -78,30 +76,19 @@ fun SeznamMestObsah(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
 
-            // Zachovaná vizitka ze cvičení 7.1.
             item(key = "vizitka") {
 
                 VizitkaKarta(
-                    jmeno = stringResource(
-                        R.string.vizitka_jmeno
-                    ),
-                    obor = stringResource(
-                        R.string.vizitka_obor
-                    ),
-                    email = stringResource(
-                        R.string.vizitka_email
-                    )
+                    jmeno = stringResource(R.string.vizitka_jmeno),
+                    obor = stringResource(R.string.vizitka_obor),
+                    email = stringResource(R.string.vizitka_email)
                 )
             }
 
-            // Zachovaná poloha z lekce 06.
             item(key = "poloha") {
-                PolohaKarta(
-                    onPolohaPovolena = {}
-                )
+                PolohaKarta(onPolohaPovolena = {})
             }
 
-            // Zachovaný počet měst ze cvičení 7.2.
             item(key = "pocet") {
 
                 Text(
@@ -111,8 +98,7 @@ fun SeznamMestObsah(
                         stav.mesta.size
                     ),
                     style = MaterialTheme.typography.bodyMedium,
-                    color =
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -123,8 +109,7 @@ fun SeznamMestObsah(
 
                 MestoKarta(
                     radek = radek,
-                    vybrane =
-                        radek.mesto.id == stav.vybraneMestoId,
+                    jednotka = stav.jednotka,
                     modifier = Modifier.clickable {
                         onMestoKliknuto(radek.mesto.id)
                     }

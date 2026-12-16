@@ -95,8 +95,10 @@
     <string name="pocasi_vitr">Rychlost větru: %1$.1f km/h</string>
     <string name="pocasi_cas">Čas měření: %1$s</string>
     <string name="pocasi_teplota_stav">%1$s · %2$s</string>
-
     <string name="teplota_s_jednotkou">%1$.1f %2$s</string>
+
+    <string name="akce_naplanovat_aktualizaci">Naplánovat aktualizaci</string>
+    <string name="akce_aktualizovat_hned">Aktualizovat hned</string>
 
 
 

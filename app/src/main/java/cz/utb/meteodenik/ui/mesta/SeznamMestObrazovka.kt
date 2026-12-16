@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -13,12 +14,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cz.utb.meteodenik.R
 import cz.utb.meteodenik.data.nastaveni.JednotkaTeploty
+import cz.utb.meteodenik.prace.Planovac
 
 @Composable
 fun SeznamMestObrazovka(
@@ -28,6 +31,8 @@ fun SeznamMestObrazovka(
 
     val stav by viewModel.uiState
         .collectAsStateWithLifecycle()
+
+    val context = LocalContext.current
 
     Scaffold { insety ->
 
@@ -52,7 +57,8 @@ fun SeznamMestObrazovka(
                     text = stringResource(
                         R.string.mesta_titulek
                     ),
-                    style = MaterialTheme.typography.headlineSmall,
+                    style =
+                        MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.weight(1f)
                 )
 
@@ -83,6 +89,38 @@ fun SeznamMestObrazovka(
                         stringResource(R.string.akce_obnovit)
                     )
                 }
+            }
+
+            Button(
+                onClick = {
+                    Planovac.naplanujDenniAktualizaci(
+                        context
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+            ) {
+                Text(
+                    stringResource(
+                        R.string.akce_naplanovat_aktualizaci
+                    )
+                )
+            }
+
+            Button(
+                onClick = {
+                    Planovac.aktualizujHned(context)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+            ) {
+                Text(
+                    stringResource(
+                        R.string.akce_aktualizovat_hned
+                    )
+                )
             }
 
             SeznamMestObsah(

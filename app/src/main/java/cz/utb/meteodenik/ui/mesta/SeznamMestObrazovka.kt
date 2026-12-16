@@ -123,6 +123,9 @@ fun SeznamMestObrazovka(
                 )
             }
 
+            // Cvičení 9.1
+            HistorieSekce()
+
             SeznamMestObsah(
                 stav = stav,
                 onZkusitZnovu = {

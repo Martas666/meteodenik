@@ -112,4 +112,8 @@
     <string name="historie_nedostupna">History is not available</string>
     <string name="historie_neznama_chyba">Unknown error</string>
 
+    <string name="akce_naplanovat_historii">Schedule history</string>
+    <string name="historie_stav_ulohy">Task status: %1$s</string>
+    <string name="historie_nenaplanovano">Not scheduled</string>
+
 </resources>

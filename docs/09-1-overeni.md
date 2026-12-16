@@ -1,4 +1,3 @@
-
 # Cvičení 9.1 – Ověření main-safe korutiny
 
 Během načítání historie bylo možné scrollovat seznamem měst. Uživatelské rozhraní nezamrzlo.

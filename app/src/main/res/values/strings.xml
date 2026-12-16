@@ -105,6 +105,10 @@
     <string name="historie_nedostupna">Historie není k dispozici</string>
     <string name="historie_neznama_chyba">Neznámá chyba</string>
 
+    <string name="akce_naplanovat_historii">Naplánovat historii</string>
+    <string name="historie_stav_ulohy">Stav úlohy: %1$s</string>
+    <string name="historie_nenaplanovano">Nenaplánováno</string>
+
 
 
 

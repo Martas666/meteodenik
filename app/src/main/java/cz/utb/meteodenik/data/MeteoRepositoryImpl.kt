@@ -32,6 +32,16 @@ class MeteoRepositoryImpl @Inject constructor(
         vynutit: Boolean
     ): DuvodSelhani? {
 
+        if (dao.nactiMesta().isEmpty()) {
+            dao.vlozMesto(
+                MestoEntity(
+                    nazev = "Zlín",
+                    sirka = 49.2265,
+                    delka = 17.6683
+                )
+            )
+        }
+
         Log.d(
             "Vlakna",
             "obnovPocasi(): ${Thread.currentThread().name}"
